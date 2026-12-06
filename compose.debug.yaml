@@ -1,0 +1,8 @@
+services:
+  loader:
+    build: 
+      context: .
+      args:
+        DEBUG: "1"
+    cap_add:
+      - PERFMON

@@ -24,9 +24,13 @@ services:
     tty: true
     container_name: attacker
     networks:
-      - lab
+      lab:
+        ipv4_address: 10.10.0.2
 
 
 networks:
   lab:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.0.0/16

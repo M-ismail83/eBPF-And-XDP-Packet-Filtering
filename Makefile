@@ -10,13 +10,20 @@ LDLIBS := -lbpf
 VMLINUX_BTF := /sys/kernel/btf/vmlinux
 VM_FLAGS := btf dump file $(VMLINUX_BTF) format c > bpf/vmlinux.h
 
+ifeq ($(DEBUG), 1)
+	COMPOSE := -f compose.yaml -f compose.debug.yaml
+	BPF_CFLAGS += -DDEBUG
+else
+	COMPOSE := 
+endif
+
 .DELETE_ON_ERROR:
 
-.PHONY: all clean vmlinux run build
+.PHONY: all clean vmlinux run build test
 
 all: bpf/vmlinux.h $(BUILD)/xdp_count 
 
-$(BUILD)/xdp_count.bpf.o: bpf/xdp_count.bpf.c bpf/vmlinux.h 
+$(BUILD)/xdp_count.bpf.o: bpf/xdp_count.bpf.c bpf/vmlinux.h bpf/parse.h bpf/debug.h
 	mkdir -p $(BUILD)
 	$(CLANG) $(BPF_CFLAGS) -c $< -o $@
 
@@ -36,5 +43,8 @@ vmlinux:
 build:
 	docker build --target runtime -t xdp-loader .
 
+test:
+
+
 run:
-	docker compose up --build
+	docker compose $(COMPOSE) up --build

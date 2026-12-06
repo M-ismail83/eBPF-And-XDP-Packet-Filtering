@@ -58,7 +58,7 @@ int main(int argc, char** argv)
     int ncpus = libbpf_num_possible_cpus();
 
     if(ncpus < 0) {
-        fprintf(stderr, "Failed to get number of possible CPUs: %s\n", strerror(ncpus));
+        fprintf(stderr, "Failed to get number of possible CPUs: %s\n", strerror(-ncpus));
         bpf_link__destroy(link);
         xdp_count_bpf__destroy(skel);
         return EXIT_FAILURE;

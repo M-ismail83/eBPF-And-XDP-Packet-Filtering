@@ -3,7 +3,8 @@
 #include "vmlinux.h"
 #pragma clang diagnostic pop
 
-#include <bpf/bpf_helpers.h>
+
+#include "debug.h"
 #include <bpf/bpf_endian.h>
 
 #define ETH_P_IP 0x0800
@@ -32,6 +33,8 @@ int my_prog(struct xdp_md* ctx)
             return XDP_PASS;
 
         __u8 protocol = ip->protocol;
+
+        bpf_debug("Protocol Number: %d, Source IP: %pI4", protocol, &ip->saddr);
 
         if (protocol == IPPROTO_ICMP)
         {
